@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primus Final Stretch Planner — which tasks, what they cost, why they fail</title>
+<meta name="description" content="Pick the Primus proof tasks worth your time before XP ends Dec 31, see the real cost, and decode verification error codes in plain language.">
+<style>
+:root{--bg:#17102b;--card:#221840;--card2:#2a1f52;--text:#f2efff;--muted:#b9aede;--mint:#5eead4;--violet:#a78bfa;--amber:#fbbf24;--red:#f87171;--line:#3b2d6e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#17102b,#1e1440 60%,#123);color:var(--text);line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.9rem;margin:.2em 0 .1em}h2{font-size:1.25rem;margin:1.6em 0 .5em}
+.sub{color:var(--muted);margin-top:0}
+.count{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.count div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;flex:1;min-width:150px}
+.count b{font-size:1.35rem;color:var(--mint);display:block}
+.count span{color:var(--muted);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.95rem}
+.chip.on{background:var(--mint);color:#0b2b26;border-color:var(--mint);font-weight:600}
+.totals{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.totals div{background:var(--card2);border-radius:12px;padding:10px 14px;flex:1;min-width:120px;text-align:center}
+.totals b{display:block;font-size:1.2rem;color:var(--mint)}
+.totals span{color:var(--muted);font-size:.8rem}
+.task{display:flex;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:none}
+.task .name{flex:1}.task .meta{color:var(--muted);font-size:.82rem}
+.rate{font-weight:700;min-width:52px;text-align:right}
+.hi{color:var(--mint)}.mid{color:var(--amber)}.lo{color:var(--red)}
+.state{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:10px;padding:6px 10px;cursor:pointer;min-width:86px}
+.state.done{background:#14532d;border-color:#22c55e}.state.failed{background:#5b1d1d;border-color:var(--red)}
+label.check{display:flex;gap:10px;padding:8px 0;cursor:pointer;align-items:flex-start}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--mint);margin-top:2px}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:1.05rem}
+button.go{background:var(--mint);color:#0b2b26;border:none;border-radius:12px;padding:12px 20px;font-weight:700;cursor:pointer;margin-top:10px;font-size:1rem}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quick button{background:transparent;border:1px dashed var(--violet);color:var(--violet);border-radius:999px;padding:5px 12px;cursor:pointer}
+.verdict{border-radius:14px;padding:14px;margin-top:14px;display:none}
+.verdict.show{display:block}
+.verdict.you{background:#123a33;border:1px solid var(--mint)}
+.verdict.wait{background:#3d2f0a;border:1px solid var(--amber)}
+.verdict.primus{background:#3a1d4d;border:1px solid var(--violet)}
+.verdict.skip{background:#451a1a;border:1px solid var(--red)}
+.verdict h3{margin:.1em 0}.verdict .who{font-weight:700}
+footer{color:var(--muted);font-size:.82rem;margin-top:32px}
+a{color:var(--mint)}
+.progress{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🏁 Primus Final Stretch Planner</h1>
+<p class="sub">XP ends soon and ~1 in 5 proof tasks fails. Pick the tasks actually worth your time, see what they cost, and decode the error when one breaks. Everything stays in your browser — no wallet, no sign-up.</p>
+
+<div class="count">
+  <div><b id="cd27">—</b><span>until Dec 27 — last day for content &amp; builder submissions</span></div>
+  <div><b id="cd31">—</b><span>until Dec 31 — community XP ends</span></div>
+</div>
+
+<h2>1 · Which accounts do you already have?</h2>
+<div class="card">
+  <p class="sub" style="margin-top:0">Only tick accounts you genuinely use. Opening new accounts just for points is how an afternoon disappears.</p>
+  <div class="chips" id="chips"></div>
+</div>
+
+<h2>2 · Your plan, best first</h2>
+<div class="card">
+  <div class="totals" id="totals"></div>
+  <div class="progress"><i id="bar"></i></div>
+  <p class="sub" id="progressText"></p>
+  <div id="tasks"><p class="sub">Tick some accounts above and your ranked task list appears here.</p></div>
+  <p class="sub">Ranking = finish rate ÷ effort. Finish rates are per task group from 10 days of public Base proof logs (Dec 5–15, 2026) — your mileage will vary. Points per task aren't public without connecting a wallet, so we don't invent them. Cost ≈ $0.05/task (0.000035 ETH + Base gas, Dec 15). Put ~$3 of ETH on Base and you're covered. Use a wallet you're happy to link to your public accounts — not your savings wallet.</p>
+</div>
+
+<h2>3 · Before you start (2 minutes that save an hour)</h2>
+<div class="card" id="preflight"></div>
+
+<h2>4 · A task failed? Paste the error code</h2>
+<div class="card">
+  <input type="text" id="code" placeholder="e.g. 30001:403  — or paste the whole error message" autocomplete="off">
+  <button class="go" id="decode">What happened?</button>
+  <div class="quick" id="quick"></div>
+  <div class="verdict" id="verdict"></div>
+</div>
+
+<footer>
+Unofficial community tool — not affiliated with Primus Labs. Task list, finish rates and costs: <a href="https://www.airdropsea.app/primus/thirty-tasks-for-a-dollar-fifty">airdropsea analysis</a> (updated Dec 15, 2026; 10 days of public Base logs). Error meanings grounded in the public <a href="https://github.com/primus-labs/zktls-js-sdk">zktls-js-sdk</a> error map; retry/wait advice is this tool's plain-language layer. Deadlines from Primus Discord announcements as relayed publicly (Dec 27 submissions, Dec 31 XP ends) — check Discord for the final word. Points have no stated value; don't spend money you need. Progress is saved only in your browser.
+</footer>
+</div>
+
+<script src="logic.js"></script>
+<script>
+const L = window.FinalStretch;
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem('fsp:'+k)) ?? d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('fsp:'+k, JSON.stringify(v)); } catch(e){} }
+};
+let selected = new Set(store.get('accounts', []));
+let states = store.get('states', {});
+let checks = store.get('checks', {});
+
+// countdowns (end of day, local time)
+function cd(id, y, m, d){
+  const el = document.getElementById(id);
+  function tick(){
+    const ms = new Date(y, m-1, d, 23, 59, 59) - new Date();
+    if (ms <= 0) { el.textContent = 'passed'; return; }
+    const days = Math.floor(ms/864e5), hrs = Math.floor(ms%864e5/36e5);
+    el.textContent = days + 'd ' + hrs + 'h';
+  }
+  tick(); setInterval(tick, 6e4);
+}
+cd('cd27', 2026, 12, 27); cd('cd31', 2026, 12, 31);
+
+// account chips
+const chipsEl = document.getElementById('chips');
+L.accounts().forEach(a => {
+  const b = document.createElement('button');
+  b.className = 'chip' + (selected.has(a) ? ' on' : '');
+  b.textContent = a;
+  b.onclick = () => { selected.has(a) ? selected.delete(a) : selected.add(a);
+    b.classList.toggle('on'); store.set('accounts', [...selected]); render(); };
+  chipsEl.appendChild(b);
+});
+
+function rateClass(r){ return r >= .8 ? 'hi' : r >= .65 ? 'mid' : 'lo'; }
+
+function render(){
+  const ranked = L.rankTasks([...selected]);
+  const t = L.planTotals(ranked);
+  const totals = document.getElementById('totals');
+  const tasksEl = document.getElementById('tasks');
+  if (!ranked.length){
+    totals.innerHTML = '';
+    tasksEl.innerHTML = '<p class="sub">Tick some accounts above and your ranked task list appears here.</p>';
+    document.getElementById('bar').style.width = '0';
+    document.getElementById('progressText').textContent = '';
+    return;
+  }
+  totals.innerHTML =
+    '<div><b>' + t.tasks + '</b><span>tasks in your plan</span></div>' +
+    '<div><b>~$' + t.costUsd.toFixed(2) + '</b><span>estimated fees</span></div>' +
+    '<div><b>~' + t.minutes + ' min</b><span>incl. logins</span></div>' +
+    '<div><b>~' + t.expectedDone + ' ✓</b><span>expected to finish (' + t.expectedFail + ' may fail)</span></div>';
+  tasksEl.innerHTML = '';
+  let done = 0;
+  ranked.forEach(task => {
+    const st = states[task.id] || 'todo';
+    if (st === 'done') done++;
+    const row = document.createElement('div'); row.className = 'task';
+    row.innerHTML = '<div class="name">' + task.name +
+      '<div class="meta">' + task.groupLabel + ' · ~' + task.minutes + ' min · ~$0.05</div></div>' +
+      '<div class="rate ' + rateClass(task.rate) + '">' + Math.round(task.rate*100) + '%<div class="meta">finish</div></div>';
+    const btn = document.createElement('button');
+    btn.className = 'state ' + st;
+    btn.textContent = st === 'done' ? '✅ done' : st === 'failed' ? '❌ failed' : 'to do';
+    btn.title = 'Tap to change state';
+    btn.onclick = () => {
+      states[task.id] = st === 'todo' ? 'done' : st === 'done' ? 'failed' : 'todo';
+      store.set('states', states); render();
+    };
+    row.appendChild(btn);
+    tasksEl.appendChild(row);
+  });
+  document.getElementById('bar').style.width = Math.round(done / ranked.length * 100) + '%';
+  document.getElementById('progressText').textContent =
+    done + ' of ' + ranked.length + ' done. Tap a task\u2019s button to mark it done/failed — saved in your browser.';
+}
+render();
+
+// preflight
+const PRE = [
+  ['desktop', 'I\u2019m on a desktop/laptop browser (tasks don\u2019t work on a phone)'],
+  ['extension', 'Primus extension installed and enabled'],
+  ['loggedin', 'Logged into the target site in this same browser, before starting the task'],
+  ['email', 'Account email matches the browser/profile I\u2019m using'],
+  ['eth', 'A little ETH on Base for fees (~$3 covers everything) — in a wallet I\u2019m happy to link publicly'],
+  ['onebyone', 'One task at a time — no parallel tabs (error 00003)']
+];
+const preEl = document.getElementById('preflight');
+PRE.forEach(([id, label]) => {
+  const l = document.createElement('label'); l.className = 'check';
+  const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!checks[id];
+  c.onchange = () => { checks[id] = c.checked; store.set('checks', checks); };
+  l.appendChild(c); l.appendChild(document.createTextNode(label));
+  preEl.appendChild(l);
+});
+
+// error triage
+const quick = document.getElementById('quick');
+['00002','00006','00104','30001:403','30001:429','00000','00013','30001:401'].forEach(code => {
+  const b = document.createElement('button'); b.textContent = code;
+  b.onclick = () => { document.getElementById('code').value = code; decode(); };
+  quick.appendChild(b);
+});
+function decode(){
+  const v = L.triage(document.getElementById('code').value);
+  const el = document.getElementById('verdict');
+  if (!v) { el.className = 'verdict'; return; }
+  el.className = 'verdict show ' + v.who;
+  el.innerHTML = '<h3>' + v.code + ' — ' + v.title + '</h3>' +
+    '<p>' + v.what + '</p>' +
+    '<p><span class="who">' + (v.whoLabel || L.WHO_LABEL[v.who]) + '.</span> ' +
+    (v.retry === 'no' ? 'Don\u2019t retry this one.' :
+     v.retry === 'now' ? 'You can retry right away after the fix below.' :
+     'Wait ' + v.wait + ' before retrying.') + '</p>' +
+    '<p><b>Next step:</b> ' + v.next + '</p>';
+}
+document.getElementById('decode').onclick = decode;
+document.getElementById('code').addEventListener('keydown', e => { if (e.key === 'Enter') decode(); });
+</script>
+</body>
+</html>
